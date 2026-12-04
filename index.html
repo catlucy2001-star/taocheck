@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>道務資料連結雲端查詢系統</title>
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-soft: #dcfce7;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --gold-soft: #fef9c3;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header-box {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-radius: 20px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+    }
+    .header-box h1 {
+      margin: 0 0 6px;
+      font-size: 23px;
+      line-height: 1.35;
+    }
+    .header-box p {
+      margin: 0;
+      font-size: 14.5px;
+      color: #dcfce7;
+      line-height: 1.5;
+    }
+
+    .search-card {
+      background-color: var(--card);
+      border: 2px solid #bbf7d0;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .search-label {
+      display: block;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+    }
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    input[type="text"] {
+      flex: 1;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 2px solid #86efac;
+      background-color: #ffffff;
+      color: var(--text);
+    }
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .clear-btn {
+      background-color: #f1f5f9;
+      color: var(--muted);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0 14px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cat-pill {
+      background-color: #f1f5f9;
+      color: var(--text);
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cat-pill.active {
+      background-color: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 0 4px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .reload-btn {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      border: 1.5px solid #7dd3fc;
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .file-card {
+      background-color: var(--card);
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .file-card:hover {
+      border-color: #86efac;
+    }
+    .file-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .badge-cat {
+      background-color: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .badge-kw {
+      background-color: var(--gold-soft);
+      color: #854d0e;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+    .file-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .file-desc {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .open-link {
+      display: block;
+      text-align: center;
+      background-color: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 2px;
+    }
+    .open-link:hover {
+      background-color: #0369a1;
+    }
+    .empty-box {
+      background-color: #ffffff;
+      border: 2px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-box">
+      <h1>道務資料連結雲端查詢系統</h1>
+      <p>選擇單位分類或輸入關鍵字，即可快速開啟雲端文件連結</p>
+    </div>
+
+    <div class="search-card">
+      <label class="search-label" for="searchInput">搜尋文件關鍵字</label>
+      <div class="search-row">
+        <input id="searchInput" type="text" placeholder="輸入關鍵字（例如：大會師、會議記錄、點名表）" autocomplete="off" />
+        <button type="button" id="clearBtn" class="clear-btn">清除</button>
+      </div>
+      <div id="catPills" class="cat-pills"></div>
+    </div>
+
+    <div class="status-bar">
+      <span id="statusText">正在載入資料清單...</span>
+      <button type="button" id="reloadBtn" class="reload-btn">重新整理清單</button>
+    </div>
+
+    <div id="fileList" class="file-list"></div>
+  </div>
+
+  <script>
+    const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQrCKXSXErJet76CTo-c326CtIMBxZ5RXZkFDXt3KoN9xVpV5HzP7UAKB_8dmhEMcUQfa9P5thyCrmD/pub?output=csv";
+
+    let allFiles = [];
+    let selectedCategory = "全部";
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const catPills = document.getElementById("catPills");
+    const statusText = document.getElementById("statusText");
+    const reloadBtn = document.getElementById("reloadBtn");
+    const fileList = document.getElementById("fileList");
+
+    // 完整解析 CSV（支援欄位內含逗號、雙引號與換行）
+    function parseCSV(text) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows;
+    }
+
+    function renderCategoryPills() {
+      const cats = ["全部", ...Array.from(new Set(allFiles.map(f => f.category).filter(Boolean)))];
+      if (!cats.includes(selectedCategory)) selectedCategory = "全部";
+
+      catPills.innerHTML = "";
+      cats.forEach(cat => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-pill ${selectedCategory === cat ? "active" : ""}`;
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          selectedCategory = cat;
+          renderCategoryPills();
+          renderFiles();
+        });
+        catPills.appendChild(btn);
+      });
+    }
+
+    function renderFiles() {
+      const kw = (searchInput.value || "").trim().toLowerCase();
+
+      const filtered = allFiles.filter(f => {
+        const matchCat = selectedCategory === "全部" || f.category === selectedCategory;
+        if (!matchCat) return false;
+        if (!kw) return true;
+
+        const searchable = `${f.category} ${f.name} ${f.keywords} ${f.desc}`.toLowerCase();
+        return searchable.includes(kw);
+      });
+
+      statusText.textContent = `顯示 ${filtered.length} 筆資料（總計 ${allFiles.length} 筆）`;
+      fileList.innerHTML = "";
+
+      if (filtered.length === 0) {
+        fileList.innerHTML = `<div class="empty-box">找不到符合「${searchInput.value.trim()}」的文件。<br>建議換個關鍵字，或點選上方「全部」查看所有分類。</div>`;
+        return;
+      }
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "file-card";
+
+        const kwBadge = item.keywords
+          ? `<span class="badge-kw">關鍵字：${item.keywords}</span>`
+          : "";
+        const descBlock = item.desc
+          ? `<div class="file-desc">${item.desc}</div>`
+          : "";
+
+        card.innerHTML = `
+          <div class="file-badges">
+            <span class="badge-cat">${item.category}</span>
+            ${kwBadge}
+          </div>
+          <div class="file-title">${item.name}</div>
+          ${descBlock}
+          <a class="open-link" href="${item.url}" target="_blank" rel="noopener noreferrer">開啟雲端文件 ↗</a>
+        `;
+
+        fileList.appendChild(card);
+      });
+    }
+
+    async function loadFiles() {
+      reloadBtn.disabled = true;
+      reloadBtn.textContent = "載入中...";
+      try {
+        const res = await fetch(`${CSV_URL}&t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const csvText = await res.text();
+        const rows = parseCSV(csvText);
+
+        // 略過第 1 列標題（分類, 文件名稱, 關鍵字, 簡短說明, 雲端連結）
+        allFiles = rows.slice(1)
+          .filter(r => (r[1] && r[1].trim()) || (r[4] && r[4].trim()))
+          .map(r => ({
+            category: (r[0] || "未分類").trim(),
+            name: (r[1] || "未命名文件").trim(),
+            keywords: (r[2] || "").trim(),
+            desc: (r[3] || "").trim(),
+            url: (r[4] || "#").trim()
+          }));
+
+        renderCategoryPills();
+        renderFiles();
+      } catch (err) {
+        statusText.textContent = "讀取失敗，請確認網路或稍後重試";
+        fileList.innerHTML = `<div class="empty-box">無法載入試算表資料，請按右上角「重新整理清單」再試一次。</div>`;
+      } finally {
+        reloadBtn.disabled = false;
+        reloadBtn.textContent = "重新整理清單";
+      }
+    }
+
+    searchInput.addEventListener("input", renderFiles);
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      renderFiles();
+    });
+    reloadBtn.addEventListener("click", loadFiles);
+
+    loadFiles();
+  </script>
+</body>
+</html>
